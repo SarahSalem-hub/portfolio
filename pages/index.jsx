@@ -1,13 +1,6 @@
 // import Content from "@/sections/Home/Content";
 import HomeComponents from "@/sections/Home/HomeComponents";
-import {
-  db,
-  storage,
-} from "@/utils/firebase";
 import { fetchProjects, fetchFolders, fetchLikes } from "@/utils/mongodb";
-import { initializeApp } from "firebase/app";
-import { collection, getDocs } from "firebase/firestore";
-import { getDownloadURL, ref } from "firebase/storage";
 import Head from "next/head";
 import { createContext, useContext } from "react";
 
@@ -42,10 +35,19 @@ export default function Home({
 // gs://myportfolio-5ed94.appspot.com/SarahAlDhaferiResume(7).pdf
 
 export async function getStaticProps() {
+  const fetchOrEmpty = async (label, fetchData) => {
+    try {
+      return await fetchData();
+    } catch (error) {
+      console.error(`Failed to load ${label} for the home page:`, error);
+      return [];
+    }
+  };
+
   const [proJs, likes, folders] = await Promise.all([
-    fetchProjects(),
-    fetchLikes(),
-    fetchFolders(),
+    fetchOrEmpty("projects", fetchProjects),
+    fetchOrEmpty("likes", fetchLikes),
+    fetchOrEmpty("folders", fetchFolders),
   ]);
 
   if (proJs.length === 0) {
@@ -69,6 +71,9 @@ export async function getStaticProps() {
       // imageUrl,
       // pdf: pdfUrl,
     },
+    // Allow builds to finish during a temporary database outage, then retry
+    // the data fetch periodically after deployment.
+    revalidate: 60,
   };
 }
 

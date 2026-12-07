@@ -14,7 +14,6 @@
   "dependencies": {
     "@emailjs/browser": "^3.11.0",
     "@lyket/react": "^2.1.0",
-    "@mui/material": "^5.13.7",
     "@next/font": "^13.2.3",
     "@react-icons/all-files": "^4.1.0",
     "@react-spring/web": "^9.7.1",

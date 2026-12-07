@@ -6,7 +6,6 @@ import { BiInfinite } from "react-icons/bi/index.js";
 import { AiFillHeart, AiOutlineHeart } from "react-icons/ai/index.js";
 import { fetchLikes, updateLikes } from "@/utils/firebase";
 import { Provider } from "@lyket/react";
-import { CircularProgress } from "@mui/material";
 import { Image, Popup } from "semantic-ui-react";
 import "semantic-ui-css/semantic.min.css";
 import { trackPromise, usePromiseTracker } from "react-promise-tracker";
@@ -87,9 +86,10 @@ function AboutMeTab({ setOverlape }) {
                     {!promiseInProgress ? (
                       heartClicked
                     ) : (
-                      <CircularProgress
-                        style={{ padding: "10px" }}
-                        color="inherit"
+                      <span
+                        role="status"
+                        aria-label="Loading likes"
+                        className="inline-block h-6 w-6 animate-spin rounded-full border-[3px] border-[#3a4156]/25 border-t-[#3a4156]"
                       />
                     )}
                   </div>

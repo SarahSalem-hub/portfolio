@@ -5,7 +5,6 @@ import { IoClose } from "react-icons/io5/index.js";
 import Link from "next/link";
 import { AiFillGithub } from "react-icons/ai/index.js";
 import { TbLink, TbLinkOff } from "react-icons/tb/index.js";
-import { Box, Skeleton } from "@mui/material";
 import { Fredoka } from "@/components/fonts";
 
 function SingleProjectComp({
@@ -45,7 +44,7 @@ function SingleProjectComp({
               </div>
             </div>
           ) : (
-            <Skeleton variant="text" sx={{ width: "150px" }} />
+            <div className="h-5 w-[150px] animate-pulse rounded bg-[#383f54]/20" />
           )}
         </div>
         <div className="flex flex-row">
@@ -55,8 +54,7 @@ function SingleProjectComp({
       </div>
 
       <div className="w-full h-full flex flex-col justify-between">
-        <Link href={`SingleProject/${id}`}>
-          <div className="flex flex-col h-full">
+        <div className="flex flex-col h-full">
             <div className="w-full min-h-[271px] p-[20px] flex items-center justify-center">
               {previewSrc ? (
                 <img
@@ -73,14 +71,11 @@ function SingleProjectComp({
                   }}
                 />
               ) : (
-                <Box
-                  sx={{ pt: 0.5 }}
-                  className=" flex justify-center flex-col w-full"
-                >
-                  <Skeleton variant="rectangular" width="100%" height="231px" />
-                  <Skeleton width="100%" />
-                  <Skeleton width="60%" />
-                </Box>
+                <div className="flex w-full flex-col gap-3">
+                  <div className="h-[231px] w-full animate-pulse rounded-[15px] bg-[#383f54]/15" />
+                  <div className="h-4 w-full animate-pulse rounded bg-[#383f54]/15" />
+                  <div className="h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
+                </div>
               )}
             </div>
             <div className="pt-[30px] px-[5%] pb-0">
@@ -90,12 +85,11 @@ function SingleProjectComp({
                 {description ? (
                   `${description.substring(0, 140)}`
                 ) : (
-                  <Skeleton width="60%" />
+                  <span className="block h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
                 )}
               </p>
             </div>
-          </div>
-        </Link>
+        </div>
         <div className="flex justify-center h-[70px] w-full [&_a]:h-auto [&>div:first-of-type]:h-full [&>div:first-of-type]:flex [&>div:first-of-type]:flex-row [&>div:first-of-type]:justify-center [&>div:first-of-type]:items-center">
           <div>
             <Link href={link ? link : "#"} target="_blank">
