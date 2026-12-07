@@ -1,19 +1,9 @@
-import Link from "next/link";
 import React, { useContext, useEffect, useState } from "react";
-// import { WindowBar } from "../Content/Content.styled";
-import { UrlTitle } from "@/sections/Home/Projects/ProjSection.styled";
 import { FaCode } from "react-icons/fa/index.js";
 import { IoClose } from "react-icons/io5/index.js";
 import { FiMinus } from "react-icons/fi/index.js";
-import {
-  UrlContainer,
-  UrlDiv,
-  UrlMenu,
-  WindowClosingDiv,
-  WindowIconlinkUrL,
-} from "./WindowBarComp.styled";
 import { UserContext } from "@/pages/_app";
-import { WindowBar } from "@/sections/Home/HomeComponents.styled";
+import { Fredoka } from "@/components/fonts";
 
 function WindowBarComp({ urlName, isActive, setActive, setUrlName }) {
   const { projectSection, tabs, activeTab } = useContext(UserContext);
@@ -71,40 +61,23 @@ function WindowBarComp({ urlName, isActive, setActive, setUrlName }) {
   }, [activeTab]);
 
   return (
-    <WindowBar>
-      <WindowIconlinkUrL>
+    <div className="z-[100] bg-[#ffc68f] px-[calc(12px+2vw)] border-[6px] border-primaryGrey w-full h-[70px] rounded-t-[20px] border-b-[6px] border-b-primaryGrey flex justify-between items-center fixed [&_svg]:w-[30px]">
+      <div className="flex justify-center items-center w-full relative">
         <FaCode className="Icon" size={40} />
 
-        {/* <UrlContainer onMouseEnter={() => setActive(true)}> */}
-        <UrlDiv>
-          <UrlTitle font="18px">{urlName}</UrlTitle>
-          {/* {isActive && (
-              <UrlMenu onMouseLeave={() => setActive(false)}>
-                <Link href="/">
-                  <li>
-                    <Title font="18px">SarahSalem.com/Home</Title>
-                  </li>
-                </Link>
-                <Link href="/About">
-                  <li>
-                    <Title font="18px">SarahSalem.com/about</Title>
-                  </li>
-                </Link>
-                <Link href="/Projects">
-                  <li>
-                    <Title font="18px">SarahSalem.com/projects</Title>
-                  </li>
-                </Link>
-              </UrlMenu>
-            )} */}
-        </UrlDiv>
-        {/* </UrlContainer> */}
-      </WindowIconlinkUrL>
-      <WindowClosingDiv>
+        <div className="flex flex-col w-full bg-white px-[5px] border-2 border-black rounded-[12px]">
+          <div
+            className={`text-[18px] text-[#383f54] ml-[10px] inline-block w-[191px] whitespace-nowrap max-[600px]:text-left max-[600px]:[direction:rtl] max-[600px]:text-ellipsis max-[600px]:overflow-hidden ${Fredoka.className}`}
+          >
+            {urlName}
+          </div>
+        </div>
+      </div>
+      <div className="flex ml-[5px]">
         <FiMinus className="Icon" size={40} />
         <IoClose className="Icon" size={40} />
-      </WindowClosingDiv>
-    </WindowBar>
+      </div>
+    </div>
   );
 }
 

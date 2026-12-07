@@ -1,17 +1,9 @@
 import React from "react";
-import {
-  Div_Folder,
-  Image_Folder,
-  P_FolderName,
-  ShortcutFolder,
-} from "./FolderIcon.styled";
 import { FcOpenedFolder } from "react-icons/fc/index.js";
 
 const FolderIcon = ({ folder, setOpenedWindow, setFolderiIndex }) => {
-  // console.log("folder cont", folder);
-
   const scrollToSection = (sectionId) => {
-    const section = document.getElementById(sectionId).firstChild;
+    const section = document.getElementById(sectionId)?.firstChild;
     if (section) {
       const yOffset = -150; // Offset to shift from the top
       const yPosition =
@@ -33,8 +25,9 @@ const FolderIcon = ({ folder, setOpenedWindow, setFolderiIndex }) => {
   };
 
   return (
-    <Div_Folder
+    <div
       id={folder.id}
+      className="w-[120px] flex flex-col justify-start items-center pb-[5px] hover:bg-[#ff000042] hover:rounded-[15px] max-[700px]:w-[80px] max-[700px]:h-min cursor-pointer"
       onClick={() => {
         swipeOrOpenWindowChecker(folder);
         setOpenedWindow(folder.swipeToSection ? false : true);
@@ -42,21 +35,21 @@ const FolderIcon = ({ folder, setOpenedWindow, setFolderiIndex }) => {
       }}
     >
       {folder.swipeToSection ? (
-        <ShortcutFolder>
+        <div className="[&_svg]:w-[70px] max-[700px]:[&_svg]:w-[50px] relative [&_img]:w-[17px] [&_img]:h-[17px] [&_img]:absolute [&_img]:bottom-[12px] [&_img]:left-0 max-[700px]:[&_img]:bottom-[20px]">
           <FcOpenedFolder size={90} />
           <img src="./assets/images/shortcut.png" alt="" />
-        </ShortcutFolder>
+        </div>
       ) : (
-        <Image_Folder>
+        <div className="[&_svg]:w-[70px] max-[700px]:[&_svg]:w-[50px]">
           <FcOpenedFolder size={90} />
-        </Image_Folder>
+        </div>
       )}
 
-      <P_FolderName>{folder.name}</P_FolderName>
-    </Div_Folder>
+      <p className="text-[14px] text-[#595378] text-center tracking-[0.5px] font-bold max-[700px]:text-[12px] max-[700px]:whitespace-nowrap">
+        {folder.name}
+      </p>
+    </div>
   );
 };
 
 export default FolderIcon;
-// TO DO : replace the svg code to a png or make it in a
-//separeted comp

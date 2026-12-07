@@ -1,106 +1,18 @@
 import React, { useContext, useEffect, useState } from "react";
-import {
-  DecoratedText,
-  DetailsOuterDiv,
-  ExternalIntroDiv,
-  HelloDiv,
-  IconsContainer,
-  ImageDiv,
-  IntroDescription,
-  IntroDetailsBox,
-  IntroDiv,
-  IntroEmoji,
-  IntroPic,
-  Nameh1,
-  ScreenIconsDiv,
-  StyledAnimatedImage,
-} from "./IntroSection.styled.jsx";
-import introImage from "../../../public/assets/images/intro-image.jpg";
-import { useSpring } from "@react-spring/web";
-import orangeHat from "../../../public/assets/images/pamela-hat.png";
-import WindowLayout from "./WindowLayout/WindowLayout.jsx";
 import FolderIcon from "./FolderIcon/FolderIcon.jsx";
-import { fetchFolders } from "@/utils/firebase";
-import { DataContext, useData } from "@/pages";
-import { useFoldersContentAndInfo } from "./data.js";
-import { filterFolders } from "./WindowLayout/helpers.jsx";
+import { DataContext } from "@/pages";
 import Image from "next/image";
-import Clock from "./WidgetsComps/ClockWidget/Clock.jsx";
-import AvailabilityWidget from "./WidgetsComps/AvailabilityWidget/AvailabilityWidget.jsx";
 import { WidgetsComps } from "./WidgetsComps/WidgetsComps.jsx";
-
-const windowLayoutData = [
-  { id: 0, left: -100, top: 100, side: "top" },
-  { id: 1, right: 100, top: 160 },
-  { id: 2, right: -50, top: 400 },
-  { id: 3, left: -20, top: 369 },
-  { id: 4, left: 600, top: 10, side: "top" },
-  { id: 5, left: 600, top: 600 },
-];
-// const { folders } = useContext(DataContext);
-// const foldersContentAndInfo = [
-//   {
-//     id: 0,
-//     name: "CV",
-//     content: "my cv",
-//     files: [
-//       {
-//         id: 0,
-//         name: "Sarah Aldhaferi resume.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//         url:imageUrl
-//       },
-//     ],
-//   },
-//   { id: 1, name: "Blogs", content: "my blogs",
-//     files: [
-//       {
-//         id: 0,
-//         name: "first blog.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//       },
-//       {
-//         id: 1,
-//         name: "second blog.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//       },
-//       {
-//         id: 2,
-//         name: "second blog.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//       }, {
-//         id: 3,
-//         name: "second blog.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//       },
-//       {
-//         id: 4,
-//         name: "second blog.pdf",
-//         fileIcon: "/assets/images/file-pdf-svgrepo-com.svg",
-//       },
-//     ],
-//   },
-//   { id: 2, name: "current-project", content: "my project" },
-//   { id: 3, name: "study-sources", content: "my study sources" },
-// ];
+import { sacramento, pS2P } from "@/components/fonts";
 
 const IntroSection = () => {
-  // const foldersContentAndInfo = useFoldersContentAndInfo();
-  const [shownhat, setHat] = useState(false);
-  const show = useSpring({
-    opacity: shownhat ? 1 : 0,
-    display: shownhat ? "inline-block" : "none",
-  });
-  const [openedWindow, setOpenedWindow] = useState(false); // track whether folder opened or not
-  const [folderIndex, setFolderiIndex] = useState(""); //index of opened folder
+  const [openedWindow, setOpenedWindow] = useState(false);
+  const [folderIndex, setFolderiIndex] = useState("");
   const { folders } = useContext(DataContext);
-
-  const [fetchedFolders, setFetchedFolders] = useState();
   const [windowsArray, setWindowsArray] = useState([]);
 
   useEffect(() => {
     if (folderIndex) {
-      // Ensure folderIndex is not empty or undefined
       setWindowsArray((prevArray) =>
         Array.from(new Set([...prevArray, folderIndex]))
       );
@@ -110,77 +22,80 @@ const IntroSection = () => {
   console.log("windowsArray", new Set(windowsArray));
 
   return (
-    <ExternalIntroDiv>
-      <IntroDiv id="intro">
-        <IntroDetailsBox>
-          <DetailsOuterDiv onClick={() => setOpenedWindow(false)}>
+    <div className="w-full flex justify-center h-[80vh] min-[1025px]:h-[600px] mt-[146px] relative max-[1024px]:h-full max-[1024px]:mt-[20px] max-[1024px]:pt-[152px] max-[700px]:flex max-[700px]:flex-col max-[700px]:pt-[132px]">
+      <div
+        id="intro"
+        className="w-full h-full flex justify-center max-w-[1500px] gap-x-[30px] gap-y-[40px] relative max-[1024px]:flex-col-reverse max-[1024px]:items-center"
+      >
+        <div className="flex-[3] flex flex-col items-center justify-center [text-shadow:4px_5px_6px_rgb(0_0_0_/_20%)] text-[#383f54] tracking-[8px] max-[1024px]:text-center">
+          <div
+            className="w-[40%] flex flex-col max-[700px]:w-[60%]"
+            onClick={() => setOpenedWindow(false)}
+          >
             <div className="relative">
-              <HelloDiv>Hello, I&apos;m</HelloDiv>
+              <div className="text-center text-[calc(10px+0.2vw)]">
+                Hello, I&apos;m
+              </div>
 
-              <Nameh1>Sarah Salem</Nameh1>
-              {/* <StyledAnimatedImage
-                style={{
-                  opacity: show.opacity,
-                }}
-                alt="profile pic"
-                src={orangeHat}
-                width="70"
-                height="70"
-              /> */}
+              <h1
+                style={{ fontFamily: sacramento.style.fontFamily }}
+                className="text-[calc(14px+2.5vw)] my-[10px] mb-[5px] max-[700px]:tracking-[5px] max-[700px]:font-extrabold"
+              >
+                Sarah Salem
+              </h1>
             </div>
 
-            <IntroDescription font="calc(8px + 0.07vw)" lineHeight={true}>
-              A Front-End Web Developer
-            </IntroDescription>
-
-            <IntroDescription
-              font="calc(7.3px + 0.4vw)"
-              makeMargin={true}
-              letterSpacing="true"
-              lineHeight={true}
+            <div
+              className={`text-[calc(8px+0.07vw)] mb-[30px] tracking-[4px] leading-[35px] max-[600px]:tracking-[1px] max-[600px]:font-thin max-[600px]:leading-[18px] ${pS2P.className}`}
             >
-              A<DecoratedText color="#ce7e31"> Software Engineer</DecoratedText>{" "}
+              A Front-End Web Developer
+            </div>
+
+            <div
+              className={`text-[calc(7.3px+0.4vw)] mt-[40px] mb-[30px] tracking-normal leading-[35px] max-[600px]:tracking-[1px] max-[600px]:font-thin max-[600px]:leading-[18px] ${pS2P.className}`}
+            >
+              A<span className="inline text-[#ce7e31]"> Software Engineer</span>{" "}
               and a recent{" "}
-              <IntroEmoji>
+              <div className="inline-block px-[5px] justify-center w-[30px] h-[20px] max-[700px]:p-0 max-[700px]:w-[15px] max-[700px]:h-[17px]">
                 <Image
                   width="20"
                   height="20"
                   src="https://img.icons8.com/color/96/000000/student-female.png"
                   alt="student-female"
                 />
-              </IntroEmoji>{" "}
+              </div>{" "}
               from the frontend bootcamp at{" "}
               <a
                 href="https://www.re-coded.com/"
                 target="_blank"
                 style={{ color: "#fb5456" }}
               >
-                <DecoratedText color="#fb5456">Re:Coded</DecoratedText>
+                <span className="inline text-[#fb5456]">Re:Coded</span>
               </a>{" "}
               ,this is my portfolio that I&apos;ve made and I&apos;m looking
               forward to enhance it{" "}
-              <IntroEmoji>
+              <div className="inline-block px-[5px] justify-center w-[30px] h-[20px] max-[700px]:p-0 max-[700px]:w-[15px] max-[700px]:h-[17px]">
                 <Image
                   width={100}
                   height={100}
                   src="https://img.icons8.com/color/48/maintenance.png"
                   alt="maintenance"
                 />
-              </IntroEmoji>{" "}
+              </div>{" "}
               and fill it with my future projects
-              <IntroEmoji>
+              <div className="inline-block px-[5px] justify-center w-[30px] h-[20px] max-[700px]:p-0 max-[700px]:w-[15px] max-[700px]:h-[17px]">
                 <Image
                   width="25"
                   height="25"
                   src="https://img.icons8.com/color/48/sparkling.png"
                   alt="sparkling"
                 />
-              </IntroEmoji>
+              </div>
               .
-            </IntroDescription>
-          </DetailsOuterDiv>
-          <ScreenIconsDiv>
-            <IconsContainer>
+            </div>
+          </div>
+          <div className="h-full absolute right-0 z-0 max-[1024px]:relative max-[1024px]:w-full max-[1024px]:flex max-[1024px]:flex-row max-[1024px]:justify-center max-[1024px]:items-center">
+            {/* <div className="[direction:rtl] h-[calc(100%-50px)] flex flex-wrap flex-col gap-[10px] py-[10px] pr-[10px] content-start max-[1024px]:w-full max-[1024px]:h-[400px] max-[1024px]:p-0 max-[1024px]:m-0 max-[1024px]:gap-0 max-[1024px]:justify-start max-[1024px]:content-center">
               {folders.map((folder) => {
                 return (
                   <FolderIcon
@@ -191,27 +106,13 @@ const IntroSection = () => {
                   />
                 );
               })}
-            </IconsContainer>
-          </ScreenIconsDiv>
-        </IntroDetailsBox>
-        {openedWindow && (
-          <WindowLayout
-            selectedObj={filterFolders(folders, folderIndex)}
-            foldersContentAndInfo={folders}
-            setOpenedWindow={setOpenedWindow}
-            windowsArray={windowsArray}
-          />
-        )}
-      </IntroDiv>
+            </div> */}
+          </div>
+        </div>
+      </div>
       <WidgetsComps />
-    </ExternalIntroDiv>
+    </div>
   );
 };
 
 export default IntroSection;
-
-// <WindowLayout
-//   selectedObj={foldersContentAndInfo[folderIndex]}
-//   foldersContentAndInfo={foldersContentAndInfo}
-//   setOpenedWindow={setOpenedWindow}
-// />

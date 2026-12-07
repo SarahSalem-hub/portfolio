@@ -1,16 +1,13 @@
-
-
-import { StyledContent, TransparentLayout } from "@/sections/Home/HomeComponents.styled";
 import ProjectsSection from "@/sections/Home/Projects/ProjectsSection";
 import React from "react";
 
 function Projects() {
   return (
-    <StyledContent>
-      <TransparentLayout>
+    <div className="bg-[#faebd7] border-l-[6px] border-r-[6px] border-primaryGrey rounded-t-[2%] flex justify-center flex-col items-center">
+      <div className="w-full flex flex-col justify-center items-center max-w-[1500px] h-full">
         <ProjectsSection />
-      </TransparentLayout>
-    </StyledContent>
+      </div>
+    </div>
   );
 }
 

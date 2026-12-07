@@ -1,25 +1,23 @@
 import React, { useEffect, useRef, useState } from "react";
-import { DialogName, ReceiverMsg, SingleMsgDiv } from "./Contact.styled";
 
 const SingleMsgComp = ({ type, msg, first }) => {
   const [show, setShow] = useState(false);
 
-  //   const SarahColor = "#b94457";
-  // const SarahColor = "#e4ddd3";
   const SarahColor = "#90324f";
   const YouColor = "#5b8090";
-  //const YouColor =  "#365554";
   const sarah = "Sarah: ";
   const you = "You: ";
 
-  const messagesEndRef = useRef(null)
+  const messagesEndRef = useRef(null);
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({behavior: "smooth",block:"nearest"})
-  }
+    messagesEndRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+    });
+  };
 
   useEffect(() => {
-   
-    scrollToBottom()
+    scrollToBottom();
     const timeout = setTimeout(
       () => {
         setShow(true);
@@ -29,17 +27,22 @@ const SingleMsgComp = ({ type, msg, first }) => {
     return () => {
       clearTimeout(timeout);
     };
-  }, [show,type, msg, first]);
+  }, [show, type, msg, first]);
 
   return (
     <div>
       {show === true ? (
-        <SingleMsgDiv >
-          <DialogName color={type === "sarah" ? SarahColor : YouColor}>
+        <div className="flex my-[4px]">
+          <div
+            style={{ color: type === "sarah" ? SarahColor : YouColor }}
+            className="text-[inherit] mr-[10px] animate-fadeIn"
+          >
             {type === "sarah" ? sarah : you}{" "}
-          </DialogName>
-          <ReceiverMsg>{Object.values(msg)}</ReceiverMsg>
-        </SingleMsgDiv>
+          </div>
+          <div className="text-[#3f3e3e] text-[inherit] whitespace-pre-line leading-normal animate-fadeIn">
+            {Object.values(msg)}
+          </div>
+        </div>
       ) : null}
       <div ref={messagesEndRef}></div>
     </div>

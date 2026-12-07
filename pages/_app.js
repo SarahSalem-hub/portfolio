@@ -12,7 +12,6 @@ export default function App({ Component, pageProps }) {
   // const activeTab = useRef()
   const [activeTab, setActiveTab] = useState("aboutMe");
 
- 
   return (
     <>
       <UserContext.Provider

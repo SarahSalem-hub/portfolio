@@ -1,34 +1,33 @@
 import React from "react";
-import { CategoriesContainer, CategoryBox } from "../window.styled";
 
 const ListViewCategory = ({ file }) => {
   const getCategoryColor = (category) => {
-    console.log("category", category);
-
     switch (category) {
       case "Css":
         return "#b8339545";
-      //" #7a79ff45"
       case "Js":
         return "#ffe92778";
       case "Html":
         return "#df655e78";
-
       default:
         return "gray";
     }
   };
 
   return (
-    <CategoriesContainer>
+    <div className="w-full flex justify-start items-center flex-row gap-[10px]">
       {file.category
         ? file.category.map((category, idx) => (
-            <CategoryBox backgColor={getCategoryColor(category)} key={idx}>
+            <div
+              style={{ backgroundColor: getCategoryColor(category) }}
+              className="w-fit px-[3px] rounded-[5px]"
+              key={idx}
+            >
               {category}
-            </CategoryBox>
+            </div>
           ))
         : null}
-    </CategoriesContainer>
+    </div>
   );
 };
 

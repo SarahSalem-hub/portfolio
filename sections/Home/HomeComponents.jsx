@@ -1,28 +1,23 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 
 import IntroSection from "./Introduction/IntroSection";
-import { StyledContent, TransparentLayout, WindowBar } from "./HomeComponents.styled";
 import ProjectsSection from "@/sections/Home/Projects/ProjectsSection";
-import { ExternalIntroDiv } from "./Introduction/IntroSection.styled";
 import DetailsContainer from "./details/DetailsContainer/DetailsContainer";
-import { db } from "@/utils/firebase";
-import { collection, getDocs } from "firebase/firestore";
 import ToBeContinued from "../Layout/ToBeContinued/ToBeContinued";
 
 const HomeComponents = ({ projects, likes }) => {
+  console.log(projects, likes);
   useEffect(() => {}, [projects]);
 
   return (
-    // <>
-    <StyledContent>
-      <TransparentLayout>
+    <div className="bg-[#faebd7] border-l-[6px] border-r-[6px] border-primaryGrey rounded-t-[2%] flex justify-center flex-col items-center">
+      <div className="w-full flex flex-col justify-center items-center max-w-[1500px] h-full">
         <IntroSection />
         <DetailsContainer likes={likes} />
         <ProjectsSection projects={projects} />
-      </TransparentLayout>
+      </div>
       <ToBeContinued />
-    </StyledContent>
-    // </>
+    </div>
   );
 };
 

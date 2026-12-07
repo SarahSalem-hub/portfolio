@@ -2,11 +2,9 @@
 import HomeComponents from "@/sections/Home/HomeComponents";
 import {
   db,
-  fetchFolders,
-  fetchLikes,
-  fetchProjects,
   storage,
 } from "@/utils/firebase";
+import { fetchProjects, fetchFolders, fetchLikes } from "@/utils/mongodb";
 import { initializeApp } from "firebase/app";
 import { collection, getDocs } from "firebase/firestore";
 import { getDownloadURL, ref } from "firebase/storage";
@@ -28,7 +26,7 @@ export default function Home({
   imageUrl,
   pdf,
 }) {
-  // console.log("folders",folders);
+  console.log("projects", projects);
   return (
     <DataContext.Provider value={{ folders, pdf }}>
       <Head>
@@ -44,18 +42,24 @@ export default function Home({
 // gs://myportfolio-5ed94.appspot.com/SarahAlDhaferiResume(7).pdf
 
 export async function getStaticProps() {
-  const proJs = await fetchProjects();
-  const likes = await fetchLikes();
-  const folders = await fetchFolders();
+  const [proJs, likes, folders] = await Promise.all([
+    fetchProjects(),
+    fetchLikes(),
+    fetchFolders(),
+  ]);
 
-  const pdfRef = ref(storage, "SarahAlDhaferiResume(7).pdf");
-  let pdfUrl = "";
-
-  try {
-    pdfUrl = await getDownloadURL(pdfRef);
-  } catch (error) {
-    console.error("Failed to fetch the PDF URL", error);
+  if (proJs.length === 0) {
+    console.warn('MongoDB collection "projects" returned no documents.');
   }
+
+  // const pdfRef = ref(storage, "SarahAlDhaferiResume(7).pdf");
+  // let pdfUrl = "";
+
+  // try {
+  //   pdfUrl = await getDownloadURL(pdfRef);
+  // } catch (error) {
+  //   console.error("Failed to fetch the PDF URL", error);
+  // }
 
   return {
     props: {
@@ -63,7 +67,7 @@ export async function getStaticProps() {
       likes: likes,
       folders: folders,
       // imageUrl,
-      pdf: pdfUrl,
+      // pdf: pdfUrl,
     },
   };
 }

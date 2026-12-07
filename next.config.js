@@ -1,15 +1,12 @@
 /** @type {import('next').NextConfig} */
-module.exports= {
+module.exports = {
   images: {
-    domains: ["firebasestorage.googleapis.com","img.icons8.com","www.google.com"],
-    
-      dangerouslyAllowSVG: true,
-    
-    
+    domains: [
+      "firebasestorage.googleapis.com",
+      "img.icons8.com",
+      "www.google.com",
+    ],
+    dangerouslyAllowSVG: true,
   },
   reactStrictMode: false,
-  compiler: {
-    emotion: true
-  },
 };
-
