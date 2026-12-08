@@ -1,5 +1,5 @@
 import React from "react";
-import { Fredoka } from "@/components/fonts";
+import { Fredoka, ShantellSans } from "@/components/fonts";
 
 const AvailabilityWidget = () => {
   return (
@@ -13,7 +13,10 @@ const AvailabilityWidget = () => {
           >
             {"Available"}
           </p>
-          <p className="text-[12px] text-[#7a7a7a] pl-[10px] font-shantell tracking-[1px] m-0 max-[900px]:text-[9px]">
+          <p
+            style={{ fontFamily: ShantellSans.style.fontFamily }}
+            className="text-[12px] text-[#7a7a7a] pl-[10px] font-normal tracking-[1px] m-0 max-[900px]:text-[9px]"
+          >
             {"Ready for new challenges!"}
           </p>
         </div>

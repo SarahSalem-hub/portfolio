@@ -12,7 +12,7 @@ const Clock = () => {
       >
         {hours}: {minutes}
         <p
-          className={`text-[10px] text-[#351a8d] max-[900px]:text-[7px] ${Edu.className}`}
+          className={`text-[10px] text-[#fb5456] max-[900px]:text-[7px] ${Edu.className}`}
         >
           {amPm}
         </p>

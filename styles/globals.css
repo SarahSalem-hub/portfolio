@@ -82,6 +82,13 @@ li:hover {
       inset -2px -2px 2px rgba(0,0,0,.25);
 } */
 
+textarea.contact-name-placeholder::placeholder {
+  color: #2c353f;
+  font-family: var(--font-fredoka);
+  font-size: 14px;
+  font-weight: 400;
+}
+
 /* *{
   color: white;
 } */

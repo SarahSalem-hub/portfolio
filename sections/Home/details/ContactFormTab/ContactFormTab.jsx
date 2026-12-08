@@ -114,7 +114,10 @@ const ContactFormTab = () => {
               placeholder={Object.values(placeHolder)}
               readOnly={readOnly}
               onFocus={(e) => e.target.blur}
-              className="flex-[4] h-[95%] w-full p-[20px] pt-[10px] pl-[10px] bg-[#f6a1ada3] border-[5px] border-[#3a4156] rounded-[25px] [box-shadow:13px_10px_0_#252830] resize-none placeholder:text-[#2c353f] placeholder:font-fredoka max-[600px]:indent-[14%] focus:outline-none"
+              style={{ "--font-fredoka": Fredoka.style.fontFamily }}
+              className={`flex-[4] h-[95%] w-full p-[20px] pt-[10px] pl-[10px] bg-[#f6a1ada3] border-[5px] border-[#3a4156] rounded-[25px] [box-shadow:13px_10px_0_#252830] resize-none placeholder:text-[#2c353f] placeholder:font-fredoka max-[600px]:indent-[14%] focus:outline-none ${
+                placeHolder.name ? "contact-name-placeholder" : ""
+              }`}
             />
             {readOnly ? (
               <button
