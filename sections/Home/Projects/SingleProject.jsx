@@ -7,6 +7,23 @@ import { AiFillGithub } from "react-icons/ai/index.js";
 import { TbLink, TbLinkOff } from "react-icons/tb/index.js";
 import { Fredoka } from "@/components/fonts";
 
+
+const normalizeProjectLink = (link) => {
+  if (!link) return "";
+  return /^https?:\/\//i.test(link) ? link : `https://${link}`;
+};
+
+const getProjectHost = (link) => {
+  const normalizedLink = normalizeProjectLink(link);
+  if (!normalizedLink) return "";
+
+  try {
+    return new URL(normalizedLink).hostname.replace(/^www\./, "");
+  } catch (error) {
+    return normalizedLink.replace(/^https?:\/\//i, "");
+  }
+};
+
 function SingleProjectComp({
   id,
   name,
@@ -55,40 +72,40 @@ function SingleProjectComp({
 
       <div className="w-full h-full flex flex-col justify-between">
         <div className="flex flex-col h-full">
-            <div className="w-full min-h-[271px] p-[20px] flex items-center justify-center">
-              {previewSrc ? (
-                <img
-                  src={previewSrc}
-                  alt={`${name || "Project"} preview`}
-                  className="w-full h-[231px] rounded-[15px] [box-shadow:5px_15px_15px_#656363] object-cover object-top block"
-                  onError={() => {
-                    if (previewSrc !== image && image) {
-                      setPreviewSrc(image);
-                      return;
-                    }
+          <div className="w-full min-h-[271px] p-[20px] flex items-center justify-center">
+            {previewSrc ? (
+              <img
+                src={previewSrc}
+                alt={`${name || "Project"} preview`}
+                className="w-full h-[231px] rounded-[15px] [box-shadow:5px_15px_15px_#656363] object-cover object-top block"
+                onError={() => {
+                  if (previewSrc !== image && image) {
+                    setPreviewSrc(image);
+                    return;
+                  }
 
-                    setPreviewSrc("");
-                  }}
-                />
+                  setPreviewSrc("");
+                }}
+              />
+            ) : (
+              <div className="flex w-full flex-col gap-3">
+                <div className="h-[231px] w-full animate-pulse rounded-[15px] bg-[#383f54]/15" />
+                <div className="h-4 w-full animate-pulse rounded bg-[#383f54]/15" />
+                <div className="h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
+              </div>
+            )}
+          </div>
+          <div className="pt-[30px] px-[5%] pb-0">
+            <p
+              className={`text-[18px] text-[#383f54] ml-[10px] leading-[1.5rem] h-[calc(1.5rem*3)] overflow-hidden relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:h-[1.5rem] after:w-full after:bg-[linear-gradient(109deg,transparent,#ffe4c4d4,#ffe4c4)] ${Fredoka.className}`}
+            >
+              {description ? (
+                `${description.substring(0, 140)}`
               ) : (
-                <div className="flex w-full flex-col gap-3">
-                  <div className="h-[231px] w-full animate-pulse rounded-[15px] bg-[#383f54]/15" />
-                  <div className="h-4 w-full animate-pulse rounded bg-[#383f54]/15" />
-                  <div className="h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
-                </div>
+                <span className="block h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
               )}
-            </div>
-            <div className="pt-[30px] px-[5%] pb-0">
-              <p
-                className={`text-[18px] text-[#383f54] ml-[10px] leading-[1.5rem] h-[calc(1.5rem*3)] overflow-hidden relative after:content-[''] after:absolute after:bottom-0 after:right-0 after:h-[1.5rem] after:w-full after:bg-[linear-gradient(109deg,transparent,#ffe4c4d4,#ffe4c4)] ${Fredoka.className}`}
-              >
-                {description ? (
-                  `${description.substring(0, 140)}`
-                ) : (
-                  <span className="block h-4 w-3/5 animate-pulse rounded bg-[#383f54]/15" />
-                )}
-              </p>
-            </div>
+            </p>
+          </div>
         </div>
         <div className="flex justify-center h-[70px] w-full [&_a]:h-auto [&>div:first-of-type]:h-full [&>div:first-of-type]:flex [&>div:first-of-type]:flex-row [&>div:first-of-type]:justify-center [&>div:first-of-type]:items-center">
           <div>
