@@ -4,6 +4,8 @@ import { DataContext } from "@/pages";
 import Image from "next/image";
 import { WidgetsComps } from "./WidgetsComps/WidgetsComps.jsx";
 import { sacramento, pS2P } from "@/components/fonts";
+import WindowLayout from "./WindowLayout/WindowLayout.jsx";
+import { filterFolders } from "./WindowLayout/helpers.jsx";
 
 const IntroSection = () => {
   const [openedWindow, setOpenedWindow] = useState(false);
@@ -18,8 +20,6 @@ const IntroSection = () => {
       );
     }
   }, [folderIndex]);
-
-  console.log("windowsArray", new Set(windowsArray));
 
   return (
     <div className="w-full flex justify-center h-[80vh] min-[1025px]:h-[600px] mt-[146px] relative max-[1024px]:h-full max-[1024px]:mt-[20px] max-[1024px]:pt-[152px] max-[700px]:flex max-[700px]:flex-col max-[700px]:pt-[132px]">
@@ -95,7 +95,7 @@ const IntroSection = () => {
             </div>
           </div>
           <div className="h-full absolute right-0 z-0 max-[1024px]:relative max-[1024px]:w-full max-[1024px]:flex max-[1024px]:flex-row max-[1024px]:justify-center max-[1024px]:items-center">
-            {/* <div className="[direction:rtl] h-[calc(100%-50px)] flex flex-wrap flex-col gap-[10px] py-[10px] pr-[10px] content-start max-[1024px]:w-full max-[1024px]:h-[400px] max-[1024px]:p-0 max-[1024px]:m-0 max-[1024px]:gap-0 max-[1024px]:justify-start max-[1024px]:content-center">
+            <div className="[direction:rtl] h-[calc(100%-50px)] flex flex-wrap flex-col gap-[10px] py-[10px] pr-[10px] content-start max-[1024px]:w-full max-[1024px]:h-[400px] max-[1024px]:p-0 max-[1024px]:m-0 max-[1024px]:gap-0 max-[1024px]:justify-start max-[1024px]:content-center">
               {folders.map((folder) => {
                 return (
                   <FolderIcon
@@ -106,9 +106,17 @@ const IntroSection = () => {
                   />
                 );
               })}
-            </div> */}
+            </div>
           </div>
         </div>
+        {openedWindow && (
+          <WindowLayout
+            selectedObj={filterFolders(folders, folderIndex)}
+            foldersContentAndInfo={folders}
+            setOpenedWindow={setOpenedWindow}
+            windowsArray={windowsArray}
+          />
+        )}
       </div>
       <WidgetsComps />
     </div>
