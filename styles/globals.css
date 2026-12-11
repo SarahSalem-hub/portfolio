@@ -200,3 +200,32 @@ a {
     color-scheme: dark;
   }
 } */
+
+
+.card {
+  --check: clamp(0.85em, 2vw, 1.6em);
+  --gap: 5px;
+  --r: calc(var(--check) / 2 + var(--gap));
+  --c: calc(var(--r) * sqrt(2));
+  position: relative;
+  display: block;
+  padding: 1.25em 1.25em 1.25em calc(var(--c) * 2 + 0.1em);
+
+  /* border: 2px solid #6096fd; */
+  /* color: #f8fafc; */
+  border-shape: polygon(round var(--c), 0 var(--c), var(--c) calc(var(--c) * 2), calc(var(--c) * 2) var(--c), var(--c) 0, 100% 0, 100% 100%, 0 100%);
+}
+
+
+
+/* Position the circular check inside the carved cutout */
+.check {
+  position: absolute;
+  top: 9.5px;
+  left: 10px;
+  width: var(--check);
+  height: var(--check);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
