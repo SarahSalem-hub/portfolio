@@ -34,7 +34,7 @@ export default function Home({
 
 // gs://myportfolio-5ed94.appspot.com/SarahAlDhaferiResume(7).pdf
 
-export async function getStaticProps() {
+export async function getServerSideProps() {
   const fetchOrEmpty = async (label, fetchData) => {
     try {
       return await fetchData();
@@ -50,9 +50,9 @@ export async function getStaticProps() {
     fetchOrEmpty("folders", fetchFolders),
   ]);
 
-  if (proJs.length === 0) {
-    console.warn('MongoDB collection "projects" returned no documents.');
-  }
+  if (proJs.length === 0) console.warn('MongoDB collection "projects" returned no documents.');
+  if (likes.length === 0) console.warn('MongoDB collection "aboutMeLikes" returned no documents.');
+  if (folders.length === 0) console.warn('MongoDB collection "folders" returned no documents.');
 
   // const pdfRef = ref(storage, "SarahAlDhaferiResume(7).pdf");
   // let pdfUrl = "";
@@ -71,9 +71,6 @@ export async function getStaticProps() {
       // imageUrl,
       // pdf: pdfUrl,
     },
-    // Allow builds to finish during a temporary database outage, then retry
-    // the data fetch periodically after deployment.
-    revalidate: 60,
   };
 }
 
