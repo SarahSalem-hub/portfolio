@@ -1,4 +1,4 @@
-import { Edu_NSW_ACT_Foundation, Sacramento, Syncopate } from "next/font/google";
+import { Edu_NSW_ACT_Foundation, Sacramento, Shantell_Sans, Syncopate } from "next/font/google";
 import { Press_Start_2P } from "next/font/google";
 import { Fredoka_One } from "next/font/google";
 
