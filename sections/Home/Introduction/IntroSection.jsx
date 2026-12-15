@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react";
+import React, { useContext, useState } from "react";
 import FolderIcon from "./FolderIcon/FolderIcon.jsx";
 import { DataContext } from "@/pages";
 import Image from "next/image";
@@ -10,16 +10,7 @@ import { filterFolders } from "./WindowLayout/helpers.jsx";
 const IntroSection = () => {
   const [openedWindow, setOpenedWindow] = useState(false);
   const [folderIndex, setFolderiIndex] = useState("");
-  const { folders, resumePreviewUrl } = useContext(DataContext);
-  const [windowsArray, setWindowsArray] = useState([]);
-
-  useEffect(() => {
-    if (folderIndex) {
-      setWindowsArray((prevArray) =>
-        Array.from(new Set([...prevArray, folderIndex]))
-      );
-    }
-  }, [folderIndex]);
+  const { folders } = useContext(DataContext);
 
   return (
     <div className="w-full flex justify-center h-[80vh] min-[1025px]:h-[600px] mt-[146px] relative max-[1024px]:h-full max-[1024px]:mt-[20px] max-[1024px]:pt-[152px] max-[700px]:flex max-[700px]:flex-col max-[700px]:pt-[132px]">
@@ -114,8 +105,6 @@ const IntroSection = () => {
             selectedObj={filterFolders(folders, folderIndex)}
             foldersContentAndInfo={folders}
             setOpenedWindow={setOpenedWindow}
-            windowsArray={windowsArray}
-            resumePreviewUrl={resumePreviewUrl}
           />
         )}
       </div>

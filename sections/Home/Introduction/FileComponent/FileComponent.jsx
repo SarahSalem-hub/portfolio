@@ -3,7 +3,7 @@ import Image from "next/image";
 
 const PDF_URL = "/api/resume-pdf";
 
-const FileComponent = ({ files, folderName, resumePreviewUrl }) => {
+const FileComponent = ({ files, folderName }) => {
   const filesTypes = [
     { id: 0, name: "pdf", icon: "/assets/images/logotype.svg" },
     { id: 1, name: "medium", icon: "/assets/images/Medium-Logo-Black-RGB.svg" },
@@ -39,22 +39,14 @@ const FileComponent = ({ files, folderName, resumePreviewUrl }) => {
                   <div className="absolute inset-0 translate-x-[3px] translate-y-[2px] rotate-[3deg] rounded-[4px] border border-[#d0c8bd] bg-[#fffaf2]" />
                   <div className="absolute inset-0 translate-x-[1px] translate-y-[1px] rotate-[1deg] rounded-[4px] border border-[#c2c2c2] bg-white" />
                   <div className="group-hover:-translate-y-1 relative z-[1] h-full w-full overflow-hidden rounded-[4px] border border-[#a2a1a1] bg-white shadow-sm transition-transform duration-150">
-                    {resumePreviewUrl ? (
-                      <iframe
-                        title="Resume first page preview"
-                        src={`${resumePreviewUrl}#page=1&view=FitH&toolbar=0&navpanes=0`}
-                        className="pointer-events-none absolute left-0 top-0 h-[716px] w-[540px] origin-top-left scale-[0.12]"
-                      />
-                    ) : (
-                      <div className="absolute inset-0 animate-pulse bg-[#f7f5f1] p-2" aria-label="Loading resume preview">
-                        <div className="mb-2 h-2 w-3/4 rounded bg-[#e5e0d8]" />
-                        <div className="mb-1 h-1 w-full rounded bg-[#e5e0d8]" />
-                        <div className="mb-1 h-1 w-5/6 rounded bg-[#e5e0d8]" />
-                        <div className="mb-1 h-1 w-4/5 rounded bg-[#e5e0d8]" />
-                        <div className="mb-1 h-1 w-full rounded bg-[#e5e0d8]" />
-                        <div className="h-1 w-2/3 rounded bg-[#e5e0d8]" />
-                      </div>
-                    )}
+                    <Image
+                      src="/api/resume-preview"
+                      alt="Resume first page preview"
+                      fill
+                      sizes="64px"
+                      unoptimized
+                      className="object-contain"
+                    />
                     <div className="absolute bottom-1 right-1 z-[2] flex h-[18px] w-[20px] items-center justify-center rounded-[3px] bg-white/95 p-[2px] shadow-sm">
                       <Image src={getTypeIcon(file)} alt="PDF" width={16} height={16} />
                     </div>

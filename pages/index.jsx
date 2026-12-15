@@ -2,7 +2,7 @@
 import HomeComponents from "@/sections/Home/HomeComponents";
 import { fetchProjects, fetchFolders, fetchLikes } from "@/utils/mongodb";
 import Head from "next/head";
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 
 export const DataContext = createContext();
 
@@ -20,39 +20,12 @@ export default function Home({
   pdf,
   dataDiagnostics,
 }) {
-  const [resumePreviewUrl, setResumePreviewUrl] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    let objectUrl;
-
-    const preloadResume = async () => {
-      try {
-        const response = await fetch("/api/resume-pdf");
-        if (!response.ok) throw new Error(`Resume preload failed (${response.status}).`);
-
-        const pdfBlob = await response.blob();
-        if (cancelled) return;
-
-        objectUrl = URL.createObjectURL(pdfBlob);
-        setResumePreviewUrl(objectUrl);
-      } catch (error) {
-        console.warn("Could not preload the resume preview:", error);
-      }
-    };
-
-    preloadResume();
-    return () => {
-      cancelled = true;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, []);
-
   console.log("projects", projects);
   return (
-    <DataContext.Provider value={{ folders, pdf, resumePreviewUrl }}>
+    <DataContext.Provider value={{ folders, pdf }}>
       <Head>
         <title>Sarah&apos;s portfolio</title>
+        <link rel="preload" as="image" href="/api/resume-preview" />
       </Head>
       <main>
         <HomeComponents setRefValue={setRefValue} projects={projects} likes={likes} />

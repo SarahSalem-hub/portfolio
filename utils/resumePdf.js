@@ -69,6 +69,15 @@ async function getResumeFileRecord(db) {
 }
 
 export async function syncResumePdf() {
+  if (!globalForResume._resumePdfSync) {
+    globalForResume._resumePdfSync = runResumePdfSync().finally(() => {
+      globalForResume._resumePdfSync = null;
+    });
+  }
+  return globalForResume._resumePdfSync;
+}
+
+async function runResumePdfSync() {
   const [{ db }, slides] = await Promise.all([
     connectToDatabase(),
     findResumeSlides(),
@@ -78,23 +87,39 @@ export async function syncResumePdf() {
     process.env.GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY
   );
   const accessToken = hasGoogleCredentials ? await getGoogleAccessToken() : null;
-  const bucket = new GridFSBucket(db, { bucketName: "resumePdfs" });
+  const pdfBucket = new GridFSBucket(db, { bucketName: "resumePdfs" });
+  const previewBucket = new GridFSBucket(db, { bucketName: "resumePreviews" });
   const metadata = db.collection("resumePdfMetadata");
   const record = await getResumeFileRecord(db);
+  const headers = accessToken ? { Authorization: `Bearer ${accessToken}` } : {};
+  const hasStoredPdf = record?.activeFileId
+    ? await db.collection("resumePdfs.files").findOne({
+      _id: new ObjectId(record.activeFileId),
+    })
+    : null;
+  const hasStoredPreview = record?.activePreviewId
+    ? await db.collection("resumePreviews.files").findOne({
+      _id: new ObjectId(record.activePreviewId),
+    })
+    : null;
 
-  // Local development can bootstrap from a publicly viewable Slides URL. Once
-  // saved, it reuses that PDF; authenticated Vercel Cron checks revisions.
-  if (!accessToken && record?.activeFileId) {
+  // Local development can bootstrap from publicly viewable Slides. Once both
+  // assets are saved, it reuses them; authenticated Vercel Cron checks revisions.
+  if (
+    !accessToken &&
+    record?.activeFileId &&
+    record.sourceFileId === slides.id &&
+    hasStoredPdf &&
+    hasStoredPreview
+  ) {
     return { updated: false, sourceVersion: record.sourceVersion };
   }
 
   let sourceVersion;
   let sourceModifiedTime = null;
   let exportUrl = `https://docs.google.com/presentation/d/${encodeURIComponent(slides.id)}/export/pdf`;
-  let headers = {};
 
   if (accessToken) {
-    headers = { Authorization: `Bearer ${accessToken}` };
     const metadataResponse = await fetch(
       `${DRIVE_API}/${encodeURIComponent(slides.id)}?fields=id,mimeType,modifiedTime,version`,
       { headers }
@@ -109,11 +134,22 @@ export async function syncResumePdf() {
     sourceModifiedTime = slidesMetadata.modifiedTime;
     if (
       record?.activeFileId &&
+      hasStoredPdf &&
       record.sourceFileId === slides.id &&
       record.sourceVersion === sourceVersion
     ) {
       await metadata.updateOne({ _id: RESUME_ID }, { $set: { checkedAt: new Date() } });
-      return { updated: false, sourceVersion };
+      if (hasStoredPreview) return { updated: false, sourceVersion };
+
+      await storeResumePreview({
+        metadata,
+        previewBucket,
+        record,
+        slidesId: slides.id,
+        sourceVersion,
+        headers,
+      });
+      return { updated: false, previewUpdated: true, sourceVersion };
     }
     exportUrl = `${DRIVE_API}/${encodeURIComponent(slides.id)}/export?mimeType=application%2Fpdf`;
   }
@@ -126,21 +162,29 @@ export async function syncResumePdf() {
     sourceVersion = `sha256:${createHash("sha256").update(pdfBytes).digest("hex")}`;
   }
 
-  const upload = bucket.openUploadStream("resume.pdf", {
-    contentType: "application/pdf",
-    metadata: { sourceFileId: slides.id, sourceVersion },
+  const previewBytes = await exportResumePreview(slides.id, headers);
+  const pdfId = await uploadGridFsFile(pdfBucket, "resume.pdf", "application/pdf", pdfBytes, {
+    sourceFileId: slides.id,
+    sourceVersion,
   });
-  await pipeline(Readable.from([pdfBytes]), upload);
-
-  const oldFileId = record?.activeFileId;
+  let previewId;
   try {
+    previewId = await uploadGridFsFile(
+      previewBucket,
+      "resume-preview.png",
+      "image/png",
+      previewBytes,
+      { sourceFileId: slides.id, sourceVersion }
+    );
     await metadata.updateOne(
       { _id: RESUME_ID },
       {
         $set: {
-          activeFileId: upload.id,
+          activeFileId: pdfId,
+          activePreviewId: previewId,
           sourceFileId: slides.id,
           sourceVersion,
+          previewSourceVersion: sourceVersion,
           sourceModifiedTime,
           checkedAt: new Date(),
           fileName: slides.name,
@@ -149,17 +193,90 @@ export async function syncResumePdf() {
       { upsert: true }
     );
   } catch (error) {
-    await bucket.delete(upload.id).catch(() => {});
+    await pdfBucket.delete(pdfId).catch(() => {});
+    if (previewId) await previewBucket.delete(previewId).catch(() => {});
     throw error;
   }
 
-  if (oldFileId && oldFileId.toString() !== upload.id.toString()) {
-    await bucket.delete(new ObjectId(oldFileId)).catch((error) => {
+  if (record?.activeFileId && record.activeFileId.toString() !== pdfId.toString()) {
+    await pdfBucket.delete(new ObjectId(record.activeFileId)).catch((error) => {
       console.warn("Could not remove the previous resume PDF from GridFS:", error);
+    });
+  }
+  if (record?.activePreviewId && record.activePreviewId.toString() !== previewId.toString()) {
+    await previewBucket.delete(new ObjectId(record.activePreviewId)).catch((error) => {
+      console.warn("Could not remove the previous resume preview from GridFS:", error);
     });
   }
 
   return { updated: true, sourceVersion };
+}
+
+async function exportResumePreview(slidesId, headers) {
+  const encodedId = encodeURIComponent(slidesId);
+  const url = `https://docs.google.com/presentation/d/${encodedId}/export/png?id=${encodedId}`;
+  const response = await fetch(url, { headers });
+  if (!response.ok) {
+    throw new Error(`Google Slides first-page image export failed (${response.status}).`);
+  }
+  const imageBytes = Buffer.from(await response.arrayBuffer());
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (!imageBytes.subarray(0, pngSignature.length).equals(pngSignature)) {
+    throw new Error("Google returned an invalid first-page image export.");
+  }
+  return imageBytes;
+}
+
+async function uploadGridFsFile(bucket, filename, contentType, bytes, metadata) {
+  const upload = bucket.openUploadStream(filename, { contentType, metadata });
+  try {
+    await pipeline(Readable.from([bytes]), upload);
+    return upload.id;
+  } catch (error) {
+    await bucket.delete(upload.id).catch(() => {});
+    throw error;
+  }
+}
+
+async function storeResumePreview({
+  metadata,
+  previewBucket,
+  record,
+  slidesId,
+  sourceVersion,
+  headers,
+}) {
+  const bytes = await exportResumePreview(slidesId, headers);
+  const previewId = await uploadGridFsFile(
+    previewBucket,
+    "resume-preview.png",
+    "image/png",
+    bytes,
+    { sourceFileId: slidesId, sourceVersion }
+  );
+
+  try {
+    await metadata.updateOne(
+      { _id: RESUME_ID },
+      {
+        $set: {
+          activePreviewId: previewId,
+          previewSourceVersion: sourceVersion,
+          checkedAt: new Date(),
+        },
+      }
+    );
+  } catch (error) {
+    await previewBucket.delete(previewId).catch(() => {});
+    throw error;
+  }
+
+  if (record?.activePreviewId) {
+    await previewBucket.delete(new ObjectId(record.activePreviewId)).catch((error) => {
+      console.warn("Could not remove the previous resume preview from GridFS:", error);
+    });
+  }
+  return previewId;
 }
 
 export async function ensureResumePdf() {
@@ -167,7 +284,17 @@ export async function ensureResumePdf() {
     globalForResume._resumePdfBootstrap = (async () => {
       const { db } = await connectToDatabase();
       const record = await getResumeFileRecord(db);
-      if (record?.activeFileId) return { updated: false };
+      const hasSavedPdf = record?.activeFileId
+        ? await db.collection("resumePdfs.files").findOne({
+          _id: new ObjectId(record.activeFileId),
+        })
+        : null;
+      const hasSavedPreview = record?.activePreviewId
+        ? await db.collection("resumePreviews.files").findOne({
+          _id: new ObjectId(record.activePreviewId),
+        })
+        : null;
+      if (hasSavedPdf && hasSavedPreview) return { updated: false };
       return syncResumePdf();
     })().finally(() => {
       globalForResume._resumePdfBootstrap = null;
@@ -195,6 +322,41 @@ export async function streamSavedResumePdf(res) {
   const downloadStream = bucket.openDownloadStream(fileId);
   downloadStream.on("error", (error) => {
     console.error("Could not stream the saved resume PDF:", error);
+    res.destroy(error);
+  });
+  return downloadStream.pipe(res);
+}
+
+export async function streamSavedResumePreview(req, res) {
+  const { db } = await connectToDatabase();
+  const record = await getResumeFileRecord(db);
+  if (!record?.activePreviewId) return false;
+
+  const bucket = new GridFSBucket(db, { bucketName: "resumePreviews" });
+  const fileId = new ObjectId(record.activePreviewId);
+  const file = await db.collection("resumePreviews.files").findOne({ _id: fileId });
+  if (!file) {
+    await db.collection("resumePdfMetadata").updateOne(
+      { _id: RESUME_ID },
+      { $unset: { activePreviewId: "", previewSourceVersion: "" } }
+    );
+    return false;
+  }
+
+  res.setHeader("Content-Type", "image/png");
+  res.setHeader("Content-Disposition", 'inline; filename="resume-preview.png"');
+  res.setHeader("Cache-Control", "public, no-cache, must-revalidate");
+  const etag = `"${file._id.toString()}-${file.length}"`;
+  res.setHeader("ETag", etag);
+  res.setHeader("Last-Modified", file.uploadDate.toUTCString());
+  if (req.headers["if-none-match"]?.split(",").map((value) => value.trim()).includes(etag)) {
+    res.statusCode = 304;
+    return res.end();
+  }
+  res.setHeader("Content-Length", file.length);
+  const downloadStream = bucket.openDownloadStream(fileId);
+  downloadStream.on("error", (error) => {
+    console.error("Could not stream the saved resume preview:", error);
     res.destroy(error);
   });
   return downloadStream.pipe(res);

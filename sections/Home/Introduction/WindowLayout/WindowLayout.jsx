@@ -9,13 +9,12 @@ const WindowLayout = ({
   setOpenedWindow,
   foldersContentAndInfo,
   selectedObj,
-  resumePreviewUrl,
 }) => {
   const [selectedFolderInNavigation, setSelectedFolderInNavigation] = useState(
     selectedObj.id
   );
   const divRef = useRef(null);
-  const clickOutside = useClickOutside(divRef, setOpenedWindow);
+  useClickOutside(divRef, setOpenedWindow);
   const { position, onMouseDown } = useDraggable(50, 50, divRef);
 
   const filteredFolders = filterFolders(
@@ -40,7 +39,6 @@ const WindowLayout = ({
       <FolderContent
         onMouseDown={onMouseDown}
         filteredFolders={filteredFolders}
-        resumePreviewUrl={resumePreviewUrl}
       />
     </div>
   );
