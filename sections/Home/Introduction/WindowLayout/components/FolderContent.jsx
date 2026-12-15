@@ -3,7 +3,7 @@ import { GrFormNext } from "react-icons/gr/index.js";
 import FileComponent from "../../FileComponent/FileComponent";
 import { ListViewTable } from "./ListViewTable";
 
-const FolderContent = ({ onMouseDown, filteredFolders }) => {
+const FolderContent = ({ onMouseDown, filteredFolders, resumePreviewUrl }) => {
   return (
     <div className="h-full rounded-r-[inherit] flex flex-col overflow-hidden">
       <div
@@ -18,7 +18,11 @@ const FolderContent = ({ onMouseDown, filteredFolders }) => {
 
       {!filteredFolders.isList ? (
         <div className="h-full grid grid-flow-row auto-rows-[120px] [grid-template-columns:repeat(auto-fill,90px)] gap-x-[15px] gap-y-[2px] p-[7px] overflow-y-auto">
-          <FileComponent files={filteredFolders.files} />
+          <FileComponent
+            files={filteredFolders.files}
+            folderName={filteredFolders.name}
+            resumePreviewUrl={resumePreviewUrl}
+          />
         </div>
       ) : (
         <>

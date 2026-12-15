@@ -9,6 +9,7 @@ const WindowLayout = ({
   setOpenedWindow,
   foldersContentAndInfo,
   selectedObj,
+  resumePreviewUrl,
 }) => {
   const [selectedFolderInNavigation, setSelectedFolderInNavigation] = useState(
     selectedObj.id
@@ -39,6 +40,7 @@ const WindowLayout = ({
       <FolderContent
         onMouseDown={onMouseDown}
         filteredFolders={filteredFolders}
+        resumePreviewUrl={resumePreviewUrl}
       />
     </div>
   );

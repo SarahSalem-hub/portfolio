@@ -2,7 +2,7 @@
 import HomeComponents from "@/sections/Home/HomeComponents";
 import { fetchProjects, fetchFolders, fetchLikes } from "@/utils/mongodb";
 import Head from "next/head";
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 
 export const DataContext = createContext();
 
@@ -18,14 +18,53 @@ export default function Home({
   folders,
   imageUrl,
   pdf,
+  dataDiagnostics,
 }) {
+  const [resumePreviewUrl, setResumePreviewUrl] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    let objectUrl;
+
+    const preloadResume = async () => {
+      try {
+        const response = await fetch("/api/resume-pdf");
+        if (!response.ok) throw new Error(`Resume preload failed (${response.status}).`);
+
+        const pdfBlob = await response.blob();
+        if (cancelled) return;
+
+        objectUrl = URL.createObjectURL(pdfBlob);
+        setResumePreviewUrl(objectUrl);
+      } catch (error) {
+        console.warn("Could not preload the resume preview:", error);
+      }
+    };
+
+    preloadResume();
+    return () => {
+      cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, []);
+
   console.log("projects", projects);
   return (
-    <DataContext.Provider value={{ folders, pdf }}>
+    <DataContext.Provider value={{ folders, pdf, resumePreviewUrl }}>
       <Head>
         <title>Sarah&apos;s portfolio</title>
       </Head>
       <main>
+        {dataDiagnostics && (
+          <aside className="fixed right-3 top-3 z-[200] max-w-[calc(100vw-24px)] rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-gray-900 shadow-lg">
+            <strong className="block pb-1">Preview MongoDB check</strong>
+            {Object.entries(dataDiagnostics).map(([collection, status]) => (
+              <div key={collection}>
+                {collection}: {status}
+              </div>
+            ))}
+          </aside>
+        )}
         <HomeComponents setRefValue={setRefValue} projects={projects} likes={likes} />
       </main>
     </DataContext.Provider>
@@ -35,10 +74,14 @@ export default function Home({
 // gs://myportfolio-5ed94.appspot.com/SarahAlDhaferiResume(7).pdf
 
 export async function getServerSideProps() {
+  const dataDiagnostics = {};
   const fetchOrEmpty = async (label, fetchData) => {
     try {
-      return await fetchData();
+      const records = await fetchData();
+      dataDiagnostics[label] = `${records.length} documents`;
+      return records;
     } catch (error) {
+      dataDiagnostics[label] = `query failed (${error.name || "Error"})`;
       console.error(`Failed to load ${label} for the home page:`, error);
       return [];
     }
@@ -68,6 +111,7 @@ export async function getServerSideProps() {
       projects: proJs,
       likes: likes,
       folders: folders,
+      ...(process.env.VERCEL_ENV === "preview" ? { dataDiagnostics } : {}),
       // imageUrl,
       // pdf: pdfUrl,
     },

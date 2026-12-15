@@ -10,7 +10,7 @@ import { filterFolders } from "./WindowLayout/helpers.jsx";
 const IntroSection = () => {
   const [openedWindow, setOpenedWindow] = useState(false);
   const [folderIndex, setFolderiIndex] = useState("");
-  const { folders } = useContext(DataContext);
+  const { folders, resumePreviewUrl } = useContext(DataContext);
   const [windowsArray, setWindowsArray] = useState([]);
 
   useEffect(() => {
@@ -115,6 +115,7 @@ const IntroSection = () => {
             foldersContentAndInfo={folders}
             setOpenedWindow={setOpenedWindow}
             windowsArray={windowsArray}
+            resumePreviewUrl={resumePreviewUrl}
           />
         )}
       </div>
