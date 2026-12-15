@@ -55,16 +55,6 @@ export default function Home({
         <title>Sarah&apos;s portfolio</title>
       </Head>
       <main>
-        {dataDiagnostics && (
-          <aside className="fixed right-3 top-3 z-[200] max-w-[calc(100vw-24px)] rounded-md border border-amber-300 bg-amber-50 p-3 text-xs text-gray-900 shadow-lg">
-            <strong className="block pb-1">Preview MongoDB check</strong>
-            {Object.entries(dataDiagnostics).map(([collection, status]) => (
-              <div key={collection}>
-                {collection}: {status}
-              </div>
-            ))}
-          </aside>
-        )}
         <HomeComponents setRefValue={setRefValue} projects={projects} likes={likes} />
       </main>
     </DataContext.Provider>
